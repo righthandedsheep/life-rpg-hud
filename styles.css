@@ -1,0 +1,182 @@
+/* Look taken from the Stitch "Aegis HUD" design: chamfered outline frames,
+   Rajdhani numerals, Barlow Condensed labels, slim bars on a dim track.
+   Additive display: black is transparent, so only lines, text and bars. */
+:root {
+  --cyan: #3dd8ff;
+  --white: #ffffff;
+  --violet: #8b7cff;
+  --amber: #ffb020;
+  --green: #4ade80;
+  --dim: rgba(61, 216, 255, 0.3);
+  --track: rgba(61, 216, 255, 0.22);
+  --glow: 0 0 0.6rem rgba(61, 216, 255, 0.6);
+  --display: "Rajdhani", "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --label: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+
+/* 1rem = 16px on a 600px display; everything scales with the real viewport. */
+html { font-size: calc(100vmin / 37.5); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #000;
+  color: var(--cyan);
+  font-family: var(--label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+input { user-select: text; }
+
+#stage {
+  position: relative;
+  width: 100vmin;
+  height: 100vmin;
+  padding: 2.5rem 2.5rem 3rem;
+}
+
+#screen { height: 100%; display: flex; flex-direction: column; gap: 0.9rem; }
+
+button, input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  background: none;
+  border: 0.0625rem solid var(--dim);
+  text-align: left;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+:where(button, a, input):focus-visible {
+  outline: 0.1875rem solid currentColor;
+  outline-offset: 0.2rem;
+}
+button:focus-visible, input:focus-visible { border-color: currentColor; }
+
+.label { font-size: 1.5rem; line-height: 1.15; }
+.small { font-size: 1.5rem; color: var(--white); opacity: 0.85; }
+.big { font-family: var(--display); font-size: 3.5rem; line-height: 0.95; color: var(--white); text-shadow: 0 0 0.5rem rgba(255, 255, 255, 0.35); font-weight: 700; letter-spacing: 0.04em; }
+.huge { font-family: var(--display); font-size: 6rem; line-height: 1; color: var(--cyan); text-shadow: var(--glow); font-weight: 700; letter-spacing: 0.04em; }
+.white { color: var(--white); }
+.violet { color: var(--violet); }
+.amber { color: var(--amber); }
+.green { color: var(--green); }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.grow { flex: 1; min-width: 0; }
+.spacer { flex: 1; }
+.center { text-align: center; }
+.clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Chamfered outline frame: a 2px ring drawn with a clipped pseudo-element. */
+.frame {
+  --line: var(--cyan);
+  --c: 1.5rem;      /* corner cut */
+  --t: 0.125rem;    /* line weight */
+  --k: 0.05rem;     /* keeps the diagonal the same weight */
+  position: relative;
+  padding: 1.2rem 1.4rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-height: 0;
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--line);
+  pointer-events: none;
+  clip-path: polygon(evenodd,
+    var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0,
+    calc(var(--c) + var(--k)) var(--t), calc(100% - var(--c) - var(--k)) var(--t),
+    calc(100% - var(--t)) calc(var(--c) + var(--k)), calc(100% - var(--t)) calc(100% - var(--c) - var(--k)),
+    calc(100% - var(--c) - var(--k)) calc(100% - var(--t)), calc(var(--c) + var(--k)) calc(100% - var(--t)),
+    var(--t) calc(100% - var(--c) - var(--k)), var(--t) calc(var(--c) + var(--k)),
+    calc(var(--c) + var(--k)) var(--t));
+}
+.frame > * { position: relative; }
+.frame.amber { --line: var(--amber); }
+.frame.green { --line: var(--green); }
+.frame.violet { --line: var(--violet); }
+
+.title { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; letter-spacing: 0.12em; text-shadow: var(--glow); }
+.rule { border-bottom: 0.0625rem solid var(--dim); padding-bottom: 0.5rem; }
+.badge { border: 0.0625rem solid currentColor; padding: 0.1rem 0.6rem; font-size: 1.5rem; }
+
+/* Bars: slim fill on a dim track */
+.bar { height: 0.375rem; background: var(--track); position: relative; flex: 0 0 auto; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--cyan); box-shadow: var(--glow); }
+.bar.violet > i { background: var(--violet); box-shadow: 0 0 0.6rem rgba(139, 124, 255, 0.6); }
+.bar.amber > i { background: var(--amber); box-shadow: 0 0 0.6rem rgba(255, 176, 32, 0.6); }
+.bar.green > i { background: var(--green); box-shadow: none; }
+.prog .bar { flex: 1; }
+
+.vital { display: flex; flex-direction: column; gap: 0.35rem; }
+.vital .label { font-family: var(--display); font-weight: 700; font-size: 1.75rem; }
+.vital .pct { font-family: var(--display); font-weight: 700; font-size: 1.75rem; color: var(--white); }
+.lv { font-family: var(--display); font-weight: 700; font-size: 3.5rem; line-height: 1; text-shadow: var(--glow); letter-spacing: 0.06em; }
+
+/* Status grid: label above number, today's gain beside it */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem 1rem; flex: 1; align-content: space-evenly; }
+.stat { display: flex; flex-direction: column; gap: 0.1rem; padding-left: 0.7rem; border-left: 0.125rem solid transparent; }
+.stat .num { display: flex; align-items: baseline; gap: 0.4rem; }
+.stat .gain { font-size: 1.5rem; color: var(--green); letter-spacing: 0; }
+.stat.low { border-left-color: var(--amber); }
+.stat.low .label, .stat.low .big, .stat.low .gain { color: var(--amber); text-shadow: 0 0 0.5rem rgba(255, 176, 32, 0.5); }
+
+/* Quests */
+.quest { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0.8rem; }
+.quest.done { color: var(--green); border-color: rgba(74, 222, 128, 0.4); }
+.quest .check { display: inline-block; width: 1.1rem; height: 1.1rem; border: 0.125rem solid currentColor; margin-right: 0.6rem; vertical-align: -0.1rem; }
+.quest.done .check { background: var(--green); }
+.quest .prog { display: flex; align-items: center; gap: 0.8rem; }
+.quest .prog span { font-size: 1.5rem; color: var(--white); opacity: 0.85; }
+.quest .xp { color: var(--violet); }
+.quest.done .xp { color: var(--green); }
+
+/* Main quest segments */
+.segs { display: flex; gap: 0.5rem; }
+.segs i { flex: 1; height: 0.6rem; background: var(--track); }
+.segs i.on { background: var(--cyan); box-shadow: var(--glow); }
+
+/* Page dots */
+#dots { position: absolute; left: 0; right: 0; bottom: 1.1rem; display: flex; justify-content: center; gap: 0.6rem; }
+#dots i { width: 0.5rem; height: 0.5rem; border: 0.0625rem solid var(--cyan); border-radius: 50%; }
+#dots i.on { background: var(--cyan); box-shadow: var(--glow); }
+
+/* Overlay notifications sit in the lower part of the view, as in the design */
+#overlay { position: absolute; inset: 0; background: #000; padding: 2.5rem 2.5rem 3rem; display: flex; flex-direction: column; justify-content: flex-end; }
+#overlay[hidden] { display: none; }
+#overlay .frame { flex: 0 1 auto; gap: 0.9rem; padding: 1.6rem 1.6rem 1.4rem; }
+#overlay .notice { text-align: center; }
+#overlay .notice button { text-align: center; }
+
+/* Level up: thin radiating lines behind the number */
+.rays { position: relative; padding: 1.2rem 0; }
+.rays::before {
+  content: "";
+  position: absolute;
+  inset: -1rem 0;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--dim) 0deg 0.6deg, transparent 0.6deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 42%, #000 44%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 42%, #000 44%, transparent 100%);
+}
+.rays > * { position: relative; }
+
+svg text { font-family: var(--label); font-weight: 600; font-size: 24px; fill: var(--cyan); letter-spacing: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar > i { transition: width 0.4s ease; }
+}
